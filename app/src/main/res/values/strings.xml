@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">TransfertApp</string>
+    <string name="header_title">TransfertApp</string>
+    <string name="apps_counter">%1$d / %2$d apps traitées</string>
+    <string name="column_app">Application</string>
+    <string name="column_keep">On garde ?</string>
+    <string name="column_backup">Backupé ?</string>
+    <string name="column_reinstalled">Réinstallée ?</string>
+    <string name="footer_version">TransfertApp v1.0.0</string>
+    <string name="footer_github">github.com/kapoue/transfertApp</string>
+    <string name="status_unknown">Point d\'interrogation</string>
+    <string name="status_yes">Coche verte</string>
+    <string name="status_no">Croix rouge</string>
+</resources>
