@@ -15,8 +15,9 @@ import android.graphics.drawable.BitmapDrawable
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Info
 import com.kapoue.transfertapp.data.model.App
+import com.kapoue.transfertapp.utils.DrawableUtils
 
 /**
  * Composant représentant une ligne d'application dans le tableau
@@ -54,45 +55,7 @@ fun AppListItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Icône de l'application
-                if (app.icon != null) {
-                    try {
-                        val bitmap = (app.icon as? BitmapDrawable)?.bitmap
-                        if (bitmap != null) {
-                            Image(
-                                bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "Icône de ${app.name}",
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                            )
-                        } else {
-                            // Icône par défaut si conversion échoue
-                            Icon(
-                                imageVector = Icons.Default.Android,
-                                contentDescription = "Icône par défaut",
-                                modifier = Modifier.size(40.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    } catch (e: Exception) {
-                        Log.w("TransfertApp_AppListItem", "Erreur affichage icône pour ${app.name}: ${e.message}")
-                        // Icône par défaut en cas d'erreur
-                        Icon(
-                            imageVector = Icons.Default.Android,
-                            contentDescription = "Icône par défaut",
-                            modifier = Modifier.size(40.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                } else {
-                    // Icône par défaut si pas d'icône
-                    Icon(
-                        imageVector = Icons.Default.Android,
-                        contentDescription = "Icône par défaut",
-                        modifier = Modifier.size(40.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                AppIcon(app = app)
                 
                 Spacer(modifier = Modifier.width(12.dp))
                 
@@ -202,5 +165,39 @@ fun AppListHeader(
                 modifier = Modifier.weight(1f)
             )
         }
+    }
+}
+
+/**
+ * Composant pour afficher l'icône d'une application
+ */
+@Composable
+private fun AppIcon(
+    app: App,
+    modifier: Modifier = Modifier
+) {
+    val bitmap = try {
+        DrawableUtils.drawableToBitmap(app.icon, 120) // Taille fixe 120px pour cohérence
+    } catch (e: Exception) {
+        Log.w("TransfertApp_AppListItem", "Erreur conversion icône pour ${app.name}: ${e.message}")
+        null
+    }
+    
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = "Icône de ${app.name}",
+            modifier = modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+        )
+    } else {
+        // Icône par défaut
+        Icon(
+            imageVector = Icons.Default.Info,
+            contentDescription = "Icône par défaut",
+            modifier = modifier.size(40.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }

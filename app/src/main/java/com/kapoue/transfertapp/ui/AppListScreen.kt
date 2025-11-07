@@ -3,6 +3,7 @@ package com.kapoue.transfertapp.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -62,7 +63,7 @@ fun AppListScreen(
             }
             errorMessage != null -> {
                 ErrorContent(
-                    errorMessage = errorMessage,
+                    errorMessage = errorMessage ?: "Erreur inconnue",
                     onRetry = { viewModel.refreshApps() },
                     onDismiss = { viewModel.clearError() }
                 )
@@ -73,29 +74,24 @@ fun AppListScreen(
                 )
             }
             else -> {
-                // Liste des applications
+                // Liste des applications avec footer intégré
                 AppList(
                     apps = apps,
-                    onKeepStatusClick = { packageName -> 
+                    onKeepStatusClick = { packageName ->
                         Log.d("TransfertApp_AppListScreen", "Clic keepStatus: $packageName")
-                        viewModel.cycleKeepStatus(packageName) 
+                        viewModel.cycleKeepStatus(packageName)
                     },
-                    onBackupStatusClick = { packageName -> 
+                    onBackupStatusClick = { packageName ->
                         Log.d("TransfertApp_AppListScreen", "Clic backupStatus: $packageName")
-                        viewModel.cycleBackupStatus(packageName) 
+                        viewModel.cycleBackupStatus(packageName)
                     },
-                    onReinstalledStatusClick = { packageName -> 
+                    onReinstalledStatusClick = { packageName ->
                         Log.d("TransfertApp_AppListScreen", "Clic reinstalledStatus: $packageName")
-                        viewModel.cycleReinstalledStatus(packageName) 
+                        viewModel.cycleReinstalledStatus(packageName)
                     }
                 )
             }
         }
-        
-        Spacer(modifier = Modifier.weight(1f))
-        
-        // Footer avec version et lien GitHub
-        AppFooter()
     }
 }
 
@@ -132,6 +128,7 @@ private fun AppHeader(
 /**
  * Liste des applications avec en-tête
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppList(
     apps: List<com.kapoue.transfertapp.data.model.App>,
@@ -144,8 +141,8 @@ private fun AppList(
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // En-tête du tableau
-        item {
+        // En-tête du tableau FIXE qui reste visible lors du scroll
+        stickyHeader {
             AppListHeader()
         }
         
@@ -160,6 +157,17 @@ private fun AppList(
                 onBackupStatusClick = { onBackupStatusClick(app.packageName) },
                 onReinstalledStatusClick = { onReinstalledStatusClick(app.packageName) }
             )
+        }
+        
+        // Footer avec version et lien GitHub en bas de la liste
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+                AppFooter()
+            }
         }
     }
 }
